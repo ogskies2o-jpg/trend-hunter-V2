@@ -39,8 +39,8 @@ WORDS = [
 ]
 
 DEATH = [
- "fake", "alive", "not dead", "hoax",
- "debunked", "false", "lie", "scam", "rug"
+ "fake", "hoax", "debunked", "scam", "rug pull",
+ "not dead", "still alive"
 ]
 
 def send(msg):
@@ -78,8 +78,12 @@ def score(title, heat):
     return min(99, max(0, int(s)))
 
 def is_death(title):
-    low = title.lower()
-    return any(w in low for w in DEATH)
+    low = " " + title.lower() + " "
+    low = low.replace(",", " ").replace(".", " ")
+    for w in DEATH:
+        if " " + w + " " in low:
+            return True
+    return False
 
 def tickers(title):
     words = re.findall(r'[A-Za-z]+', title)
