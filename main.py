@@ -86,21 +86,29 @@ def is_death(title):
     return False
 
 def tickers(title):
+    low = title.lower()
+    # 1. If Bitcoin is in title, always suggest BTC first
+    if "bitcoin" in low or "btc" in low:
+        return ["BTC", "BITCOIN"]
+    if "ethereum" in low or "eth" in low:
+        return ["ETH", "ETHEREUM"]
+    if "solana" in low or "sol" in low:
+        return ["SOL", "SOLANA"]
+    if "doge" in low:
+        return ["DOGE"]
+    # 2. Otherwise, pick from WORDS list
+    found = []
+    for w in WORDS:
+        if w in low and len(w) > 2:
+            found.append(w.upper())
+        if len(found) >= 3:
+            break
+    if found:
+        return found
+    # 3. Fallback to old way
     words = re.findall(r'[A-Za-z]+', title)
-    words = [w.upper() for w in words
-             if len(w) > 2][:3]
-    stop = ["THE", "AND", "SAYS", "JUST",
-            "BREAKING", "WATCH", "VIDEO",
-            "AFTER", "WITH", "FROM"]
-    words = [w for w in words if w not in stop]
-    if not words:
-        return []
-    out = [words[0]]
-    if len(words) >= 2:
-        out.append(words[1])
-        out.append(words[0] + words[1])
-    return out[:3]
-
+    words = [w.upper() for w in words if len(w) > 2][:2]
+    return words
 def check_dex(ticker):
     try:
         url = "https://api.dexscreener.com/latest/dex/search?q=" + ticker
